@@ -359,7 +359,7 @@ test("a test started before the card left the page: its timer is cleared, then a
   assert.ok(card._testing && card._testTimer);
   card.disconnectedCallback();
   assert.equal(card._testTimer, null);
-  card._testing = Date.now() - 1e9; // long over by the time it comes back
+  card._testing = 1; // long over by the time it comes back (on the card's clock, fixed at the mocks' NOW)
   card.connectedCallback();
   assert.ok(card._testTimer);
   await new Promise((r) => setTimeout(r, 5));
