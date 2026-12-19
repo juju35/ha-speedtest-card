@@ -251,7 +251,7 @@ The cards read the Home Assistant entity and device registries instead of relyin
 
 - **Units**: speeds are converted to Mbit/s from the sensor's unit (bit/s, kbit/s, Mbit/s, Gbit/s, B/s, kB/s, MB/s, GB/s, KiB/s, MiB/s, GiB/s).
 - **History**: the card asks the recorder (`history/history_during_period`) for the download and upload sensors over `history_days`, again after each new result and every hour. The slowest test of the period is marked when it is under `alert_ratio` of the plan (or of the median).
-- **Good for**: graded from the last test. *Streaming*: 4K from 25 Mbit/s down, HD from 5, SD from 3, below that too slow. *Remote work*: great from 25 Mbit/s down and 10 up with a ping up to 50 ms (jitter ≤ 20 ms, loss ≤ 0.5 %), good from 4 down and 3 up up to 150 ms (jitter ≤ 40 ms, loss ≤ 2 %), else choppy. *Gaming* (needs a ping): great up to 30 ms (jitter ≤ 10 ms, no loss), playable up to 70 ms (jitter ≤ 25 ms, loss ≤ 1 %), else laggy. Hidden while a test runs.
+- **Good for**: graded from the last test. *Streaming*: 4K from 25 Mbit/s down, HD from 5, SD from 3, below that too slow. *Remote work*: great from 25 Mbit/s down and 10 up with a ping up to 50 ms (jitter ≤ 20 ms, loss ≤ 0.5 %), good from 4 down and 3 up up to 150 ms (jitter ≤ 40 ms, loss ≤ 2 %), else choppy. *Gaming* (needs a ping): great up to 30 ms (jitter ≤ 10 ms, no loss), playable up to 70 ms (jitter ≤ 25 ms, loss ≤ 1 %), else laggy. A jitter or packet loss the integration does not give counts as none (most give the ping only): only what is measured is judged. Hidden while a test runs.
 - **Status**: *Slow* compares the last download with the plan (or the median of the history), *High latency* the last ping with `ping_alert`.
 
 ## Development
