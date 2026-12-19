@@ -256,6 +256,55 @@ export class SpeedtestCard extends CardBase {
     return out.length ? `<div class="tiles" style="--cols: ${Math.min(out.length, 3)}">${out.join("")}</div>` : "";
   }
 
+  // What the last result is good for — streaming, remote work (video calls) and gaming — each graded from the
+  // download, upload, ping, jitter and packet loss it needs. A use whose figures are missing is left out (gaming
+  // without a ping); nothing is shown while a test runs or without a result.
+  _useGrades(m, sum) {
+    if (sum.testing || sum.dl === null) return [];
+    const { dl, ul, ping, jitter, loss } = sum;
+    const jit = jitter ?? 0;
+    const lost = loss ?? 0;
+    const out = [];
+    // Streaming: 4K from 25 Mbit/s, HD from 5, SD from 3 (the figures streaming services ask for).
+    const stream = dl >= 25 ? ["ok", "q_4k"] : dl >= 5 ? ["ok", "q_hd"] : dl >= 3 ? ["warn", "q_sd"] : ["crit", "q_too_slow"];
+    out.push({ key: "streaming", icon: ICONS.tv, cls: stream[0], text: this._t(stream[1]), entity: m.download });
+    // Remote work: an HD video call wants about 4 Mbit/s each way and a ping under 150 ms; a shared screen and
+    // large files are comfortable from 25 down / 10 up under 50 ms.
+    if (ul !== null || ping !== null) {
+      const u = ul ?? Infinity;
+      const pg = ping ?? 0;
+      const work =
+        dl >= 25 && u >= 10 && pg <= 50 && jit <= 20 && lost <= 0.5
+          ? ["ok", "q_great"]
+          : dl >= 4 && u >= 3 && pg <= 150 && jit <= 40 && lost <= 2
+            ? ["ok", "q_good"]
+            : ["warn", "q_choppy"];
+      out.push({ key: "work", icon: ICONS.video, cls: work[0], text: this._t(work[1]), entity: m.upload || m.download });
+    }
+    // Gaming: the ping, jitter and loss matter, not the speed (3 Mbit/s are enough).
+    if (ping !== null) {
+      const game =
+        ping <= 30 && jit <= 10 && lost <= 0 && dl >= 3
+          ? ["ok", "q_great"]
+          : ping <= 70 && jit <= 25 && lost <= 1 && dl >= 3
+            ? ["ok", "q_playable"]
+            : ["warn", "q_laggy"];
+      out.push({ key: "gaming", icon: ICONS.gamepad, cls: game[0], text: this._t(game[1]), entity: m.ping });
+    }
+    return out;
+  }
+
+  // The tiles of _useGrades: grey when fine, tinted amber or red when the use suffers.
+  _uses(m, sum) {
+    const uses = this._useGrades(m, sum);
+    if (!uses.length) return "";
+    const tiles = uses.map(
+      (u) =>
+        `<div class="tile use-${u.key}${u.cls === "ok" ? "" : ` tint ${u.cls}`}${u.entity ? " clickable" : ""}"${moreInfo(u.entity)}><div class="tile-head"><div class="row-icon ${u.cls}">${svgIcon(u.icon)}</div><div class="row-text"><div class="row-name">${esc(this._t(`use_${u.key}`))}</div><div class="row-state ${u.cls}">${esc(u.text)}</div></div></div></div>`,
+    );
+    return this._section("uses", ICONS.check, this._t("uses"), "", `<div class="tiles uses" style="--cols: ${tiles.length}">${tiles.join("")}</div>`);
+  }
+
   // How a test is run here: the configured or found button, else the integration's own way; null when none.
   _runCall(m) {
     if (m.button) return ["button", "press", { entity_id: m.button }];
@@ -317,6 +366,7 @@ export class SpeedtestCard extends CardBase {
     const sum = this._summary(m);
     const parts = [`<div class="hero">${this._gauge(m, sum)}${this._heroBody(m, sum)}</div>`];
     if (c.show_history !== false) parts.push(this._section("history", ICONS.chart, this._t("last_days", { n: Number(c.history_days) || 7 }), "", this._chart(sum)));
+    if (c.show_uses !== false) parts.push(this._uses(m, sum));
     if (c.show_stats !== false) parts.push(this._tiles(m, sum));
     const run = this._runButton(m, sum);
     if (run) parts.push(`<div class="foot">${run}${sum.last ? `<span class="note">${esc(this._t("last_test", { when: fmtRelative(this._hass, this._config, sum.last) }))}</span>` : ""}</div>`);

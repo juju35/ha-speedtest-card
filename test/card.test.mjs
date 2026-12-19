@@ -162,6 +162,28 @@ test("slow: under half of the plan, else of the median of the week", async () =>
   assert.match((await mount({ plan_download: 400 }, "slow")).html(), /chip accent[^>]*>.*Normal/s);
 });
 
+test("good for: a fast line is fine for 4K streaming, remote work and gaming", async () => {
+  const h = (await mount({ plan_download: 1000 })).html();
+  assert.match(h, /Good for/);
+  assert.match(h, /tile use-streaming clickable[^>]*>.*?Streaming.*?row-state ok">4K/s);
+  assert.match(h, /tile use-work clickable[^>]*>.*?Remote work.*?row-state ok">Great/s);
+  assert.match(h, /tile use-gaming clickable[^>]*>.*?Gaming.*?row-state ok">Great/s);
+});
+
+test("good for: a weak line streams in HD only, with choppy calls and laggy games", async () => {
+  const h = (await mount({}, "weak")).html();
+  assert.match(h, /use-streaming[^"]*"[^>]*>.*?row-state ok">HD/s);
+  assert.match(h, /use-work tint warn[^>]*>.*?row-state warn">Choppy/s);
+  assert.match(h, /use-gaming tint warn[^>]*>.*?row-state warn">Laggy/s);
+});
+
+test("good for: hidden with show_uses false, and while a test runs", async () => {
+  assert.doesNotMatch((await mount({ show_uses: false })).html(), /Good for/);
+  const { card, html } = await mount();
+  click(card, { action: "run" });
+  assert.doesNotMatch(html(), /use-streaming/);
+});
+
 test("run a test: Speedtest.net refreshes its download sensor; the card says it is testing until a new result", async () => {
   const { card, hass, html } = await mount();
   click(card, { action: "run" });
