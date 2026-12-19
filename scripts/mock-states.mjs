@@ -46,8 +46,14 @@ const base = () => {
 // The variants of the captures:
 //   default — the last test is normal
 //   slow    — the last test is slow (well under the plan)
+//   weak    — a weak line: HD streaming only, choppy video calls (little upload) and laggy games (high ping)
 export const mockData = (variant = "default") => {
   const d = base();
+  if (variant === "weak") {
+    d.states["sensor.speedtest_reception"].state = "18.6";
+    d.states["sensor.speedtest_envoi"].state = "2.4";
+    d.states["sensor.speedtest_ping"].state = "96";
+  }
   if (variant === "slow") {
     d.states["sensor.speedtest_reception"].state = "286.4";
     d.states["sensor.speedtest_ping"].state = "31";

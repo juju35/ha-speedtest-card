@@ -14,6 +14,7 @@ export class SpeedtestCardEditor extends EditorBase {
       ["show_title", true],
       ["show_subtitle", true],
       ["show_history", true],
+      ["show_uses", true],
       ["show_stats", true],
       ["show_run", true],
     ];
@@ -24,7 +25,7 @@ export class SpeedtestCardEditor extends EditorBase {
   }
 
   static get sections() {
-    return ["history"];
+    return ["history", "uses"];
   }
 
   _fields() {

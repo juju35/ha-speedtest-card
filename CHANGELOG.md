@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0 - 2026-12-19
+
+### Features
+- **Good for**: a new section tells whether the last test is enough for **streaming** (4K, HD, SD only or too slow), **remote work** (video calls and shared screens: great, good or choppy) and **gaming** (great, playable or laggy, from the ping, jitter and packet loss). One tile per use, tinted amber when the use suffers; click it for the sensor's history. Hidden with `show_uses: false`, foldable (`collapsed: [uses]`), in every language of the card.
+
 ## 1.3.6 - 2026-12-10
 
 ### Fixes

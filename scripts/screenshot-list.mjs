@@ -7,6 +7,8 @@ const plan = { plan_download: 1000, plan_upload: 700 };
 export const shots = twins([
   { file: "card", type: "speedtest-card", width: 460, config: plan },
   { file: "card-slow", type: "speedtest-card", width: 460, config: { ...plan, show_stats: false }, variant: "slow" },
+  // What a weak line is good for: HD streaming, choppy video calls, laggy games.
+  { file: "card-uses-weak", type: "speedtest-card", width: 460, config: { plan_download: 100, plan_upload: 20, show_history: false, show_stats: false, show_run: false }, variant: "weak" },
   { file: "mini-card", type: "speedtest-mini-card", width: 380, config: plan },
   { file: "mini-card-slow", type: "speedtest-mini-card", width: 380, config: plan, variant: "slow" },
   { file: "mini-card-zoom", type: "speedtest-mini-card", width: 460, config: plan, clicks: [".zoom"] },

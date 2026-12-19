@@ -38,6 +38,7 @@ The sensors are **discovered automatically** from the Home Assistant entity and 
 - **Download gauge**, drawn as an illustration: a half dial filled up to your plan's speed (`plan_download`, marked on the dial; without a plan, a round scale above the week's best) with its needle, the speed in large next to it
 - **Upload, ping, jitter and packet loss** in colored lines beside it, when the integration gives them, and the **share of your plan** reached
 - **History** of the last 7 days (`history_days`) from the recorder: download and upload lines, your plan as a dashed line, the **slowest test** marked and named ("Slowest 312 Mbit/s Fri 9:00 PM")
+- **Good for**: whether the last test is enough for **streaming** (4K, HD, SD only, too slow), **remote work** (video calls and shared screens: great, good, choppy) and **gaming** (ping, jitter and loss: great, playable, laggy) — a tile per use, tinted when the use suffers (`show_uses`)
 - Average and slowest download of the period, the test **server** (and the provider, when known) as tiles; the slowest is tinted when it is slow
 - **Run a test** button, each integration its own way (see [Running a test](#running-a-test)); while a test runs, the needle sweeps the dial and the box's light blinks until the new result comes in (see [Animations](#animations))
 - Status chip under the title (on the title's line in the classic header): **Normal**, **Slow** (under half of the plan, or of the week's median without a plan; `alert_ratio`), **High latency** (`ping_alert`), **Testing…**, **No result**
@@ -141,6 +142,7 @@ illustration_theme: auto
 show_title: true
 show_subtitle: true
 show_history: true
+show_uses: true
 show_stats: true
 show_run: true
 collapsed:
@@ -173,9 +175,10 @@ zoom: true
 | `alert_ratio` | both | `0.5` | *Slow* under this share of the plan (or of the median of the history without a plan) |
 | `ping_alert` | both | `100` | *High latency* from this ping, in ms |
 | `show_history` | both | `true` | History section |
+| `show_uses` | both | `true` | *Good for* section: streaming, remote work and gaming tiles graded from the last test (see [How it works](#how-it-works)) |
 | `show_stats` | both | `true` | Average, slowest and server tiles |
 | `show_run` | both | `true` | Run a test button |
-| `collapsed` | both | `[]` | Sections folded by default: `history`. Click its title (or Tab to it and press Enter or Space) to fold or unfold it |
+| `collapsed` | both | `[]` | Sections folded by default: `history`, `uses`. Click its title (or Tab to it and press Enter or Space) to fold or unfold it |
 | `zoom` | mini | `true` | Detail button at the top right of the mini card: it shows the full card's content (with the same options, which can be set on the mini card too, in its visual editor as well) and switches back to the compact view; a click outside the card also brings the compact view back. `false` removes the button |
 | `language` | both | Auto | Force language: `fr`, `en`, `de`, `es`, `sr`, `sr-Latn`, `it`, `nl`, `pt`, `pl`, `ro`, `da`, `sv`, `bg`, `ru`, `uk`, `hu`, `sk`, `cs`, `sl`, `lv` or `el` (auto-detects from HA settings) |
 
@@ -214,6 +217,12 @@ The last test is slow, well under the plan:
 |---|---|
 | <img src="https://raw.githubusercontent.com/juju35/ha-speedtest-card/main/screenshots/card-slow.png" alt="slow test" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-speedtest-card/main/screenshots/card-slow-dark.png" alt="slow test dark" width="400"> |
 
+A weak line (18.6 Mbit/s down, 2.4 up, 96 ms): HD streaming only, choppy video calls and laggy games:
+
+| Light | Dark |
+|---|---|
+| <img src="https://raw.githubusercontent.com/juju35/ha-speedtest-card/main/screenshots/card-uses-weak.png" alt="good for, weak line" width="400"> | <img src="https://raw.githubusercontent.com/juju35/ha-speedtest-card/main/screenshots/card-uses-weak-dark.png" alt="good for, weak line dark" width="400"> |
+
 ### Mini card
 
 | Light | Dark |
@@ -242,6 +251,7 @@ The cards read the Home Assistant entity and device registries instead of relyin
 
 - **Units**: speeds are converted to Mbit/s from the sensor's unit (bit/s, kbit/s, Mbit/s, Gbit/s, B/s, kB/s, MB/s, GB/s, KiB/s, MiB/s, GiB/s).
 - **History**: the card asks the recorder (`history/history_during_period`) for the download and upload sensors over `history_days`, again after each new result and every hour. The slowest test of the period is marked when it is under `alert_ratio` of the plan (or of the median).
+- **Good for**: graded from the last test. *Streaming*: 4K from 25 Mbit/s down, HD from 5, SD from 3, below that too slow. *Remote work*: great from 25 Mbit/s down and 10 up with a ping up to 50 ms (jitter ≤ 20 ms, loss ≤ 0.5 %), good from 4 down and 3 up up to 150 ms (jitter ≤ 40 ms, loss ≤ 2 %), else choppy. *Gaming* (needs a ping): great up to 30 ms (jitter ≤ 10 ms, no loss), playable up to 70 ms (jitter ≤ 25 ms, loss ≤ 1 %), else laggy. Hidden while a test runs.
 - **Status**: *Slow* compares the last download with the plan (or the median of the history), *High latency* the last ping with `ping_alert`.
 
 ## Development
