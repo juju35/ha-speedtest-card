@@ -290,13 +290,13 @@ test("a high ping does not colour the share of the plan: the speed is fine", asy
   assert.match(h, /class="line ok"[^>]*>.{0,400}94% of your plan/s);
 });
 
-test("illustrated header: the gauge on the banner, night from the theme alone, unique ids, classic header on request", async () => {
+test("illustrated header: the gauge on the banner, night from the theme alone, no id, classic header on request", async () => {
   const { html } = await mount({ plan_download: 1000 });
   assert.match(html(), /class="banner st-ok"/);
   assert.match(html(), /class="st-gauge gauge accent"/);
   assert.match(html(), /class="st-ground"/);
-  const ids = [html().match(/id="(st-glow-\d+)"/)[1], (await mount()).html().match(/id="(st-glow-\d+)"/)[1]];
-  assert.notEqual(ids[0], ids[1]);
+  // Nothing in the picture carries an id: two cards on a page never share one.
+  assert.doesNotMatch(/<svg class="st-scene"[\s\S]*?<div class="st-ground"/.exec(html())[0], / id="/);
   const data = mockData();
   data.states["sun.sun"] = { entity_id: "sun.sun", state: "below_horizon", attributes: {} };
   // A light theme keeps the day picture after sunset; a dark one takes the night.

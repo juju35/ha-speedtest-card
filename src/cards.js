@@ -7,9 +7,9 @@ import { BASE_STYLE, MINI_STYLE } from "./styles.js";
 import { CardBase, withMini } from "./card-base.js";
 import { historyPoints, mbpsFactor, median, niceMax, resolve, toMbps } from "./discovery.js";
 import { SPEED_STYLE } from "./styles-2.js";
-import { ST_BANNER_STYLE, stIsNight, stSceneSvg } from "./illustrated-header.js";
+import { ST_BANNER_STYLE, stIsNight } from "./illustrated-header.js";
+import { stSceneSvg } from "./scene.js";
 
-export let _stUid = 0;
 
 export class SpeedtestCard extends CardBase {
   static getConfigElement() {
@@ -133,9 +133,8 @@ export class SpeedtestCard extends CardBase {
     const cls = sum.status.cls === "ok" ? "accent" : sum.status.cls;
     const title = this._config.title || this._t("internet");
     if (this._config.illustration === false) return this._header({ icon: ICONS.gauge, cls, title, sub, chip: sum.status });
-    this._uid ??= ++_stUid;
     const chip = sum.status;
-    const scene = stSceneSvg(this._uid, { cls: this._gaugeCls(sum), art: this._gaugeArt(sum) });
+    const scene = stSceneSvg({ cls: this._gaugeCls(sum), art: this._gaugeArt(sum) }, stIsNight(this._hass, this._config));
     return `<div class="banner${this._renderMini && !this._zoomed ? " mini-banner" : ""} st-${sum.testing ? "testing" : sum.status.cls}${stIsNight(this._hass, this._config) ? " night" : ""}">
         ${scene}<div class="st-ground" aria-hidden="true"></div>
         <div class="htext">
