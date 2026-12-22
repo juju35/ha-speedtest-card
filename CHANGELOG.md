@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 - 2026-12-22
+
+### Features
+- The illustrated header moves from a lawn to the edge of a city: the gauge, larger, stands in front, and the fibre at its foot runs along the buildings, lit at night. The gauge keeps its drawing and its animations, the light pulses still follow the line: fast while a test runs, amber and sparse when it is slow, none without a result.
+
 ## 1.4.0 - 2026-12-19
 
 ### Features
