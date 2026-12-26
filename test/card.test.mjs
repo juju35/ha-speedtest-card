@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { afterEach, test } from "node:test";
 import { HISTORY, mockData } from "../scripts/mock-states.mjs";
 import { load } from "./load.mjs";
 import { source } from "./source.mjs";
@@ -26,6 +26,12 @@ const makeHass = (variant = "default", { language = "en", data } = {}) => {
   };
 };
 
+// Each card leaves the page after its test: the timer of a speed test it started (90 s) would hold the run until its end.
+const mounted = [];
+afterEach(() => {
+  for (const card of mounted.splice(0)) card.disconnectedCallback();
+});
+
 const mount = async (config = {}, variant = "default", Card = SpeedtestCard, opts = {}) => {
   const card = new Card();
   card._connected = true;
@@ -33,6 +39,7 @@ const mount = async (config = {}, variant = "default", Card = SpeedtestCard, opt
   const hass = makeHass(variant, opts);
   card.hass = hass;
   card.connectedCallback();
+  mounted.push(card);
   await new Promise((r) => setTimeout(r, 0));
   await new Promise((r) => setTimeout(r, 0));
   // Intl puts narrow no-break spaces in times ("9:00 PM"): plain spaces for the assertions.
@@ -108,6 +115,7 @@ test("a Netgear router: its speed test sensors, not its traffic counters nor its
   const m = st.resolve(hass, {});
   same([m.platform, m.download, m.upload, m.ping, m.button], ["netgear", "sensor.router_downlink_bandwidth", "sensor.router_uplink_bandwidth", "sensor.router_average_ping", null]);
   const card = new SpeedtestCard();
+  mounted.push(card);
   card.setConfig({});
   card.hass = hass;
   click(card, { action: "run" });
@@ -119,6 +127,7 @@ test("Ookla Speedtest: a test runs for the card's download sensor only", async (
   for (const id of Object.keys(data.entities)) if (data.entities[id].platform === "speedtestdotnet") data.entities[id].platform = "ookla_speedtest";
   const hass = makeHass("default", { data });
   const card = new SpeedtestCard();
+  mounted.push(card);
   card.setConfig({});
   card.hass = hass;
   click(card, { action: "run" });
@@ -225,6 +234,7 @@ test("mini card: the gauge, the download in large, upload and ping and the run b
 
 test("nothing found: a clear message instead of an empty card", () => {
   const card = new SpeedtestCard();
+  mounted.push(card);
   card.setConfig({});
   card.hass = { states: {}, entities: {}, devices: {}, language: "en" };
   assert.match(card.shadowRoot.innerHTML, /No speed test found/);
@@ -282,6 +292,7 @@ test("a high ping does not colour the share of the plan: the speed is fine", asy
   const data = mockData();
   data.states["sensor.speedtest_ping"].state = "250";
   const card = new SpeedtestCard();
+  mounted.push(card);
   card.setConfig({ plan_download: 1000 });
   card.hass = makeHass("default", { data });
   await new Promise((r) => setTimeout(r, 0));
