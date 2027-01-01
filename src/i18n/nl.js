@@ -58,6 +58,7 @@ export default {
   show_subtitle: "Ondertitel tonen",
   no_registry: "Deze kaart vereist Home Assistant 2024.8 of nieuwer.",
   unavailable: "Niet beschikbaar",
+  animations: "Animaties",
   illustration: "Geanimeerde illustratie",
   illustration_theme: "Thema van de illustratie",
   theme_auto: "Automatisch (volgt het thema)",

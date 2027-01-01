@@ -165,6 +165,7 @@ zoom: true
 |---|---|---|---|
 | `title` | both | Internet speed | Card title |
 | `illustration` | both | `true` | Illustrated header (sky, gauge, fibre line, city); `false` shows the classic header |
+| `animations` | both | `true` | The animations and the transitions: `false` stops everything that moves in this card, as the reduced motion setting of the system does for all of them |
 | `illustration_theme` | both | `auto` | Picture of the illustrated header: `auto` (follows the Home Assistant theme: night with a dark theme, day with a light theme), `day` or `night` |
 | `show_title` | both | `true` | Show the title in the header |
 | `show_subtitle` | both | `true` | Show the subtitle (the service and when it measured; the mini card shows it in its detail view) |

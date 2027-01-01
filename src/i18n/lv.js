@@ -58,6 +58,7 @@ export default {
   show_subtitle: "Rādīt apakšvirsrakstu",
   no_registry: "Šai kartītei nepieciešams Home Assistant 2024.8 vai jaunāks.",
   unavailable: "Nav pieejams",
+  animations: "Animācijas",
   illustration: "Animēta ilustrācija",
   illustration_theme: "Ilustrācijas motīvs",
   theme_auto: "Automātiski (seko tēmai)",
